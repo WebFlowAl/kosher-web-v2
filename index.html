@@ -614,6 +614,58 @@
         </div>
       </div>
 
+      <!-- Search + Filter Row (owner spec 2026-12-14: filter icon right of the search bar) -->
+      <div class="flex items-center gap-2 mt-4" id="reSearchRow">
+        <div class="relative flex items-center gap-2">
+          <input
+            id="reSearchInput"
+            type="text"
+            placeholder="Search listings..."
+            oninput="setReSearch(this.value)"
+            class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs text-slate-800 shadow-sm focus:outline-none w-full sm:w-64"
+          />
+          <button
+            id="reFilterBtn"
+            type="button"
+            onclick="toggleReFilterPanel()"
+            class="relative w-9 h-9 rounded-full bg-white hover:bg-[#e8f0fe] border border-slate-200 shadow-sm flex items-center justify-center shrink-0 transition-all"
+            title="Filter listings"
+            aria-label="Filter listings"
+          >
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="#ffffff"/>
+            <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="#ffffff"/>
+            <line x1="4" y1="18" x2="20" y2="18"/><circle cx="7" cy="18" r="2.2" fill="#ffffff"/>
+          </svg>
+            <span id="reFilterDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-[#1a73e8]"></span>
+          </button>
+
+          <!-- Real Estate Filter Panel (area / bedrooms / max price — from the listings data) -->
+          <div id="reFilterPanel" class="hidden absolute left-0 top-full mt-2 w-72 max-w-[86vw] glass-card rounded-2xl p-4 shadow-xl z-40">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
+              <h3 class="text-xs font-bold text-slate-900">Filter Listings</h3>
+              <button type="button" onclick="toggleReFilterPanel(true)" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-xs" aria-label="Close filters">✕</button>
+            </div>
+            <div class="space-y-3 pt-3">
+              <label class="block">
+                <span class="text-[11px] font-semibold text-slate-500">Area / Neighborhood</span>
+                <select id="reFilterArea" onchange="setReFilter('area', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none"></select>
+              </label>
+              <label class="block">
+                <span class="text-[11px] font-semibold text-slate-500">Bedrooms (minimum)</span>
+                <select id="reFilterBeds" onchange="setReFilter('minBeds', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none"></select>
+              </label>
+              <label class="block">
+                <span class="text-[11px] font-semibold text-slate-500">Max Price</span>
+                <select id="reFilterPrice" onchange="setReFilter('maxPrice', this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none"></select>
+              </label>
+              <button type="button" onclick="resetReFilters()" class="w-full py-2 rounded-full bg-slate-900 text-white text-xs font-bold">Reset Filters</button>
+            </div>
+          </div>
+        </div>
+        <span id="reResultCount" class="ml-auto text-[11px] text-slate-400 whitespace-nowrap"></span>
+      </div>
+
       <!-- Property Listings Stack -->
       <div id="reListingsContainer" class="divide-y divide-slate-200/70">
         <!-- Rendered via JS -->
@@ -648,6 +700,63 @@
             <p class="text-xs text-slate-500 mt-0.5">Real specials pulled from partner stores · Prices as of the Dec 6 pull · 2% cash back through our links</p>
           </div>
         </div>
+        <div class="relative flex items-center gap-2">
+          <input
+            id="dealsSearchInput"
+            type="text"
+            placeholder="Search specials..."
+            oninput="setDealsSearch(this.value)"
+            class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs text-slate-800 shadow-sm focus:outline-none w-full sm:w-64"
+          />
+          <button
+            id="dealsFilterBtn"
+            type="button"
+            onclick="toggleDealsFilterPanel()"
+            class="relative w-9 h-9 rounded-full bg-white hover:bg-[#e8f0fe] border border-slate-200 shadow-sm flex items-center justify-center shrink-0 transition-all"
+            title="Filter specials"
+            aria-label="Filter specials"
+          >
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="#ffffff"/>
+            <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="#ffffff"/>
+            <line x1="4" y1="18" x2="20" y2="18"/><circle cx="7" cy="18" r="2.2" fill="#ffffff"/>
+          </svg>
+            <span id="dealsFilterDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-[#1a73e8]"></span>
+          </button>
+
+          <!-- Deals Filter Panel (category / store / max price — from the specials data) -->
+          <div id="dealsFilterPanel" class="hidden absolute right-0 top-full mt-2 w-72 max-w-[86vw] glass-card rounded-2xl p-4 shadow-xl z-40">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
+              <h3 class="text-xs font-bold text-slate-900">Filter Specials</h3>
+              <button type="button" onclick="toggleDealsFilterPanel(true)" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-xs" aria-label="Close filters">✕</button>
+            </div>
+            <div class="space-y-3 pt-3">
+              <label class="block">
+                <span class="text-[11px] font-semibold text-slate-500">Category</span>
+                <select id="dealsFilterCategory" onchange="filterDealsCategory(this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none">
+                  <option value="all">All categories</option>
+                  <option value="home">Home</option>
+                  <option value="grocery">Grocery</option>
+                  <option value="judaica">Judaica</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-[11px] font-semibold text-slate-500">Store</span>
+                <select id="dealsFilterStore" onchange="setDealsStoreFilter(this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none"></select>
+              </label>
+              <label class="block">
+                <span class="text-[11px] font-semibold text-slate-500">Max Price</span>
+                <select id="dealsFilterPrice" onchange="setDealsMaxPrice(this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none">
+                  <option value="0">Any price</option>
+                  <option value="25">Up to $25</option>
+                  <option value="100">Up to $100</option>
+                  <option value="500">Up to $500</option>
+                </select>
+              </label>
+              <button type="button" onclick="resetDealsFilters()" class="w-full py-2 rounded-full bg-slate-900 text-white text-xs font-bold">Reset Filters</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Real wired specials (Dec-6 pipeline pull) with category filters -->
@@ -659,6 +768,7 @@
         <button class="category-box kw-deal-chip" data-dealcat="electronics" onclick="filterDealsCategory('electronics')">Electronics</button>
         <button class="category-box kw-deal-chip" data-dealcat="travel" onclick="filterDealsCategory('travel')">Travel</button>
       </div>
+      <p id="dealsResultCount" class="text-[11px] text-slate-400"></p>
       <div id="dealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       <p class="text-[11px] text-slate-400">Claiming a deal inside this build is a <strong>demo</strong> — the cash-back engine is not live yet, so no real cash back is credited here. Prices can change on the store's own site.</p>
     </section>
@@ -1594,6 +1704,8 @@
 
       const subPanel = document.getElementById('reServicesSubPanel');
       const listingsContainer = document.getElementById('reListingsContainer');
+      const reSearchRowEl = document.getElementById('reSearchRow');
+      if (reSearchRowEl) reSearchRowEl.style.display = cat === 'Services & Appliances' ? 'none' : '';
 
       if (cat === 'Services & Appliances') {
         listingsContainer.classList.add('hidden');
@@ -1606,12 +1718,96 @@
       }
     }
 
-    function renderRealEstateListings() {
-      const filtered = activeReCategory === 'All Properties'
-        ? propertiesData
+
+    // --- Real Estate search + filter panel (owner spec 2026-12-14) ---
+    // Filters run over the existing listings data only. The data carries no
+    // square-footage field, so no sqft control is offered (see NOTES.md).
+    let reSearchText = '';
+    const reFilters = { area: 'all', minBeds: 0, maxPrice: 0 };
+
+    function reAreaOf(p) { return String(p.location || '').split('\u00b7')[0].trim(); }
+    function rePriceNum(p) { return parseFloat(String(p.price || '').replace(/[^0-9.]/g, '')) || 0; }
+
+    function initReFilterOptions() {
+      const areaSel = document.getElementById('reFilterArea');
+      const bedsSel = document.getElementById('reFilterBeds');
+      const priceSel = document.getElementById('reFilterPrice');
+      if (!areaSel || !bedsSel || !priceSel || areaSel.options.length) return;
+      const areas = [...new Set(propertiesData.map(reAreaOf))].sort();
+      areaSel.innerHTML = '<option value="all">All areas</option>' + areas.map(a => `<option value="${a}">${a}</option>`).join('');
+      const beds = [...new Set(propertiesData.map(p => parseFloat(p.specs && p.specs.beds) || 0))].sort((x, y) => x - y);
+      bedsSel.innerHTML = '<option value="0">Any bedrooms</option>' + beds.map(b => `<option value="${b}">${b}+ beds</option>`).join('');
+      const prices = [...new Set(propertiesData.map(rePriceNum))].sort((x, y) => x - y);
+      priceSel.innerHTML = '<option value="0">Any price</option>' + prices.map(n => `<option value="${n}">Up to $${n.toLocaleString('en-US')}</option>`).join('');
+    }
+
+    function getFilteredProperties() {
+      let list = activeReCategory === 'All Properties'
+        ? propertiesData.slice()
         : propertiesData.filter(p => p.category === activeReCategory);
+      if (reFilters.area !== 'all') list = list.filter(p => reAreaOf(p) === reFilters.area);
+      if (reFilters.minBeds > 0) list = list.filter(p => (parseFloat(p.specs && p.specs.beds) || 0) >= reFilters.minBeds);
+      if (reFilters.maxPrice > 0) list = list.filter(p => rePriceNum(p) <= reFilters.maxPrice);
+      const q = reSearchText.trim().toLowerCase();
+      if (q) list = list.filter(p => `${p.title} ${p.location} ${p.category}`.toLowerCase().includes(q));
+      return list;
+    }
+
+    function syncReFilterUi() {
+      const dot = document.getElementById('reFilterDot');
+      if (dot) dot.classList.toggle('hidden', !(reFilters.area !== 'all' || reFilters.minBeds > 0 || reFilters.maxPrice > 0));
+    }
+
+    function setReSearch(value) {
+      reSearchText = value || '';
+      renderRealEstateListings();
+    }
+
+    function setReFilter(key, value) {
+      if (key === 'area') reFilters.area = value;
+      else if (key === 'minBeds') reFilters.minBeds = parseFloat(value) || 0;
+      else if (key === 'maxPrice') reFilters.maxPrice = parseFloat(value) || 0;
+      renderRealEstateListings();
+    }
+
+    function toggleReFilterPanel(forceClose) {
+      const panel = document.getElementById('reFilterPanel');
+      if (!panel) return;
+      if (forceClose === true) panel.classList.add('hidden');
+      else panel.classList.toggle('hidden');
+    }
+
+    function resetReFilters() {
+      reFilters.area = 'all';
+      reFilters.minBeds = 0;
+      reFilters.maxPrice = 0;
+      reSearchText = '';
+      const si = document.getElementById('reSearchInput');
+      if (si) si.value = '';
+      const a = document.getElementById('reFilterArea');
+      if (a) a.value = 'all';
+      const b = document.getElementById('reFilterBeds');
+      if (b) b.value = '0';
+      const p = document.getElementById('reFilterPrice');
+      if (p) p.value = '0';
+      renderRealEstateListings();
+    }
+
+    function renderRealEstateListings() {
+      initReFilterOptions();
+      const filtered = getFilteredProperties();
 
       const container = document.getElementById('reListingsContainer');
+      const countEl = document.getElementById('reResultCount');
+      if (countEl) {
+        const baseCount = activeReCategory === 'All Properties' ? propertiesData.length : propertiesData.filter(p => p.category === activeReCategory).length;
+        countEl.textContent = `Showing ${filtered.length} of ${baseCount} listings`;
+      }
+      syncReFilterUi();
+      if (!filtered.length) {
+        container.innerHTML = '<p class="text-xs text-slate-500 py-6">No listings match your search and filters.</p>';
+        return;
+      }
       container.innerHTML = filtered.map((prop, idx) => `
         <div class="py-5 first:pt-5 last:pb-1 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
           <!-- Left: Wide Rounded Property Image Carousel + Title/Location + Blue Price -->
@@ -1846,12 +2042,83 @@
     // ---------------------------------------------------------
     let selectedDealFilter = 'all';
 
+    // --- Deals search + filter panel (owner spec 2026-12-14) ---
+    // Filters run over the existing specials data only (category / store / price).
+    let dealsSearchText = '';
+    let dealsStoreFilter = 'all';
+    let dealsMaxPrice = 0;
+
+    function dealPriceNum(d) { return parseFloat(String(d.price || '').replace(/[^0-9.]/g, '')) || 0; }
+
+    function initDealsFilterOptions() {
+      const storeSel = document.getElementById('dealsFilterStore');
+      if (!storeSel || storeSel.options.length) return;
+      const stores = [...new Set(dealsData.map(d => d.store))].sort();
+      storeSel.innerHTML = '<option value="all">All stores</option>' + stores.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    }
+
+    function getFilteredDeals() {
+      const q = dealsSearchText.trim().toLowerCase();
+      return dealsData.filter(d =>
+        (selectedDealFilter === 'all' || d.category === selectedDealFilter) &&
+        (dealsStoreFilter === 'all' || d.store === dealsStoreFilter) &&
+        (dealsMaxPrice <= 0 || dealPriceNum(d) <= dealsMaxPrice) &&
+        (!q || `${d.title} ${d.store} ${d.category}`.toLowerCase().includes(q))
+      );
+    }
+
+    function syncDealsFilterUi() {
+      const dot = document.getElementById('dealsFilterDot');
+      if (dot) dot.classList.toggle('hidden', !(dealsStoreFilter !== 'all' || dealsMaxPrice > 0));
+    }
+
+    function setDealsSearch(value) {
+      dealsSearchText = value || '';
+      renderDeals();
+    }
+
+    function setDealsStoreFilter(value) {
+      dealsStoreFilter = value;
+      renderDeals();
+    }
+
+    function setDealsMaxPrice(value) {
+      dealsMaxPrice = parseFloat(value) || 0;
+      renderDeals();
+    }
+
+    function toggleDealsFilterPanel(forceClose) {
+      const panel = document.getElementById('dealsFilterPanel');
+      if (!panel) return;
+      if (forceClose === true) panel.classList.add('hidden');
+      else panel.classList.toggle('hidden');
+    }
+
+    function resetDealsFilters() {
+      dealsSearchText = '';
+      dealsStoreFilter = 'all';
+      dealsMaxPrice = 0;
+      const si = document.getElementById('dealsSearchInput');
+      if (si) si.value = '';
+      const ss = document.getElementById('dealsFilterStore');
+      if (ss) ss.value = 'all';
+      const ps = document.getElementById('dealsFilterPrice');
+      if (ps) ps.value = '0';
+      filterDealsCategory('all');
+    }
+
+
     function renderDeals() {
       const grid = document.getElementById('dealsGrid');
       if (!grid) return;
-      const filtered = dealsData.filter(d => selectedDealFilter === 'all' || d.category === selectedDealFilter);
+      initDealsFilterOptions();
+      const filtered = getFilteredDeals();
+      const countEl = document.getElementById('dealsResultCount');
+      if (countEl) countEl.textContent = `Showing ${filtered.length} of ${dealsData.length} specials`;
+      syncDealsFilterUi();
       if (!filtered.length) {
-        grid.innerHTML = '<p class="text-xs text-slate-500 col-span-full">No specials in this category yet.</p>';
+        const extraFilters = dealsSearchText.trim() !== '' || dealsStoreFilter !== 'all' || dealsMaxPrice > 0;
+        grid.innerHTML = `<p class="text-xs text-slate-500 col-span-full">${extraFilters ? 'No specials match your search and filters.' : 'No specials in this category yet.'}</p>`;
         return;
       }
       grid.innerHTML = filtered.map(deal => `
@@ -1874,6 +2141,8 @@
       document.querySelectorAll('#dealFilterChips .kw-deal-chip').forEach(chip => {
         chip.classList.toggle('active', chip.getAttribute('data-dealcat') === cat);
       });
+      const catSel = document.getElementById('dealsFilterCategory');
+      if (catSel) catSel.value = cat;
       renderDeals();
     }
 
