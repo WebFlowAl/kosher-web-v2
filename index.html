@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kosher Web Live Application</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Heebo:wght@700;800;900&display=swap" rel="stylesheet">
@@ -510,7 +511,7 @@
           </div>
 
           <div class="py-2 space-y-1">
-            <button onclick="showGoogleSignInNotice()" class="w-full px-3 py-2 rounded-xl hover:bg-blue-50/80 text-left text-xs font-semibold text-blue-600 flex items-center gap-2">
+            <button id="kwSignInBtn" onclick="kwGoogleSignIn()" class="w-full px-3 py-2 rounded-xl hover:bg-blue-50/80 text-left text-xs font-semibold text-blue-600 flex items-center gap-2">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
                 <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
@@ -518,6 +519,10 @@
                 <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
               </svg>
               Sign in with Google
+            </button>
+            <button id="kwSignOutBtn" onclick="kwGoogleSignOut()" class="hidden w-full px-3 py-2 rounded-xl hover:bg-red-50/80 text-left text-xs font-semibold text-red-600 flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              Sign out
             </button>
 
           </div>
@@ -549,7 +554,7 @@
         <p class="text-xs font-bold text-slate-900">Sign in with Google</p>
         <p class="text-[11px] text-slate-500 truncate">Real sign-in connects with the owner's Google setup</p>
       </div>
-      <button onclick="dismissTabletNotif(); showGoogleSignInNotice();" class="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold shrink-0 shadow-sm">
+      <button onclick="dismissTabletNotif(); kwGoogleSignIn();" class="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold shrink-0 shadow-sm">
         Sign In
       </button>
     </div>
@@ -1332,14 +1337,126 @@
       document.getElementById('threeDotsMenu').classList.toggle('hidden');
     }
 
-    function showGoogleSignInNotice() {
-      document.getElementById('threeDotsMenu').classList.add('hidden');
-      openKwModal('Sign in with Google', `
-        <p class="text-sm text-slate-600 leading-relaxed">Real Google sign-in isn't connected yet. It switches on as soon as the site owner provides the Google Client ID for Kosher Web — then this button opens Google's real sign-in window.</p>
-        <p class="text-xs text-slate-400 mt-2">In the meantime nothing is signed in, and no account is created.</p>
-        <button onclick="closeUniversalModal()" class="mt-4 w-full py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold">Got it</button>`)
-      
+    // ---------------------------------------------------------
+    // REAL GOOGLE SIGN-IN (Google Identity Services, ID-token flow)
+    // Front-end identity only: the ID token is decoded on this device and
+    // is never sent to a back end. Only name / email / picture are kept in
+    // localStorage on this device so the signed-in state survives a reload.
+    // ---------------------------------------------------------
+    const KW_GOOGLE_CLIENT_ID = '530839032335-mr4c3cadnn8ldkuq8jaul58fl1ff1oom.apps.googleusercontent.com';
+    const KW_GOOGLE_USER_KEY = 'kwGoogleUser';
+    let kwGisReady = false;
+    let kwGisWaitTries = 0;
+
+    function kwDecodeJwtPayload(token) {
+      const part = String(token || '').split('.')[1];
+      if (!part) return null;
+      let b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const json = decodeURIComponent(atob(b64).split('').map(function (c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(json);
     }
+
+    function kwGetStoredGoogleUser() {
+      try {
+        const raw = localStorage.getItem(KW_GOOGLE_USER_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function kwApplyGoogleUserUi(user) {
+      const nameEl = document.getElementById('menuUserName');
+      const subEl = document.getElementById('menuUserSub');
+      const avatarEl = document.getElementById('menuAvatarCircle');
+      const inBtn = document.getElementById('kwSignInBtn');
+      const outBtn = document.getElementById('kwSignOutBtn');
+      if (user && user.email) {
+        if (nameEl) nameEl.textContent = user.name || user.email;
+        if (subEl) subEl.textContent = user.email;
+        if (avatarEl) {
+          if (user.picture) {
+            avatarEl.innerHTML = '<img src="' + user.picture + '" alt="" class="w-full h-full rounded-full object-cover" referrerpolicy="no-referrer">';
+          } else {
+            avatarEl.textContent = (user.name || user.email || 'G').trim().charAt(0).toUpperCase();
+          }
+        }
+        if (inBtn) inBtn.classList.add('hidden');
+        if (outBtn) outBtn.classList.remove('hidden');
+      } else {
+        if (nameEl) nameEl.textContent = 'Guest Workspace';
+        if (subEl) subEl.textContent = 'Sign in to sync points & vault';
+        if (avatarEl) avatarEl.textContent = 'G';
+        if (inBtn) inBtn.classList.remove('hidden');
+        if (outBtn) outBtn.classList.add('hidden');
+      }
+    }
+
+    function kwOnGoogleCredential(response) {
+      try {
+        const payload = kwDecodeJwtPayload(response && response.credential);
+        if (!payload || !payload.email) return;
+        const user = { name: payload.name || '', email: payload.email, picture: payload.picture || '' };
+        try { localStorage.setItem(KW_GOOGLE_USER_KEY, JSON.stringify(user)); } catch (e) { /* storage unavailable */ }
+        kwApplyGoogleUserUi(user);
+        if (typeof closeUniversalModal === 'function') closeUniversalModal();
+      } catch (e) { /* ignore malformed credential */ }
+    }
+
+    function kwInitGoogleSignIn() {
+      if (kwGisReady) return;
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: KW_GOOGLE_CLIENT_ID,
+          callback: kwOnGoogleCredential,
+          auto_select: false
+        });
+        kwGisReady = true;
+        return;
+      }
+      kwGisWaitTries += 1;
+      if (kwGisWaitTries <= 40) setTimeout(kwInitGoogleSignIn, 250);
+    }
+
+    function kwOpenGsiButtonModal() {
+      openKwModal('Sign in with Google', `
+        <p class="text-sm text-slate-600 leading-relaxed">Use Google's official button to sign in:</p>
+        <div id="kwGsiButtonSlot" class="mt-4 flex justify-center"></div>
+        <button onclick="closeUniversalModal()" class="mt-4 w-full py-2.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>`);
+      const slot = document.getElementById('kwGsiButtonSlot');
+      if (slot && window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', logo_alignment: 'left' });
+      }
+    }
+
+    function kwGoogleSignIn() {
+      document.getElementById('threeDotsMenu').classList.add('hidden');
+      if (kwGetStoredGoogleUser()) return;
+      if (!kwGisReady) {
+        openKwModal('Sign in with Google', `
+          <p class="text-sm text-slate-600 leading-relaxed">Google Sign-In couldn't load — check your connection.</p>
+          <button onclick="closeUniversalModal()" class="mt-4 w-full py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold">Got it</button>`);
+        return;
+      }
+      google.accounts.id.prompt(function (notification) {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          kwOpenGsiButtonModal();
+        }
+      });
+    }
+
+    function kwGoogleSignOut() {
+      document.getElementById('threeDotsMenu').classList.add('hidden');
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.disableAutoSelect();
+      }
+      try { localStorage.removeItem(KW_GOOGLE_USER_KEY); } catch (e) { /* ignore */ }
+      kwApplyGoogleUserUi(null);
+    }
+
+    kwInitGoogleSignIn();
+    kwApplyGoogleUserUi(kwGetStoredGoogleUser());
 
     function toggleAppDrawer(open) {
       document.getElementById('appDrawer').classList.toggle('open', !!open);
