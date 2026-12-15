@@ -377,11 +377,19 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* ===== Listings Map section (owner spec 2026-12-14) ===== */
+    /* ===== Listings Map — corner box in the Housing section upper-right (owner spec 2026-12-14) ===== */
     .kw-map-box { cursor: pointer; }
     .kw-map-box.expanded { cursor: default; }
+    /* Expanded: stack the header wrapper so the map takes the full section width */
+    #reHeaderMapWrap.kw-map-open { flex-direction: column; }
+    #reHeaderMapWrap.kw-map-open .kw-map-col { width: 100%; }
+    .kw-map-col { min-width: 0; }
+    /* Compact corner box shows short area labels; expanded shows full labels */
+    .kw-pin-chip .kw-chip-short { display: none; }
+    .kw-map-box:not(.expanded) .kw-pin-chip .kw-chip-full { display: none; }
+    .kw-map-box:not(.expanded) .kw-pin-chip .kw-chip-short { display: inline; }
     .kw-map-frame {
-      position: relative; height: 220px; border-radius: 20px; overflow: hidden;
+      position: relative; height: 180px; border-radius: 20px; overflow: hidden;
       border: 1px solid rgba(148, 163, 184, 0.35); background: #e8eef4;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
       transition: height 0.55s ease;
@@ -692,8 +700,12 @@
         <span class="text-[11px] font-medium text-slate-400">New Square · Monsey · Williamsburg</span>
       </div>
 
-      <!-- Header Row matching Screenshot -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200/70">
+      <!-- Header + Map Row (owner layout 2026-12-14: Listings Map in the upper-right
+           of this section, Zillow-style; tap expands it in place to a full-width long box) -->
+      <div id="reHeaderMapWrap" class="lg:flex lg:items-start lg:gap-5">
+        <div class="flex-1 min-w-0">
+          <!-- Header Row matching Screenshot -->
+          <div class="flex flex-col gap-4 pb-5 border-b border-slate-200/70">
         <div class="flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
@@ -721,11 +733,25 @@
           <button onclick="setReCategory('Commercial')" data-re-cat="Commercial" class="category-box re-pill px-4 py-2 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 transition-all">
             Commercial
           </button>
-          <button onclick="setReCategory('Services & Appliances')" data-re-cat="Services & Appliances" class="category-box re-pill px-4 py-2 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 transition-all">
-            Trades &amp; Appliances
-          </button>
         </div>
       </div>
+
+          <!-- Trades & Appliances — separate entry point (owner layout 2026-12-14:
+               moved out of the pill row; opens the same Services & Appliances panel) -->
+          <button id="reTradesEntry" type="button" onclick="toggleReTrades()" aria-expanded="false" class="mt-4 w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm hover:bg-slate-50 transition-all text-left">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.05 6.05L3 18l3 3 5.65-5.65A4.5 4.5 0 0 0 17.7 9.3L14 13l-3-3 3.7-3.7z"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold text-slate-900">Trades &amp; Appliances</span>
+                <span class="block text-[11px] text-slate-500">Separate catalog — Shabbos-mode appliances &amp; property trades</span>
+              </span>
+            </span>
+            <span id="reTradesEntryChevron" class="text-slate-400 shrink-0 transition-transform duration-300" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </button>
 
       <!-- Search + Filter Row (owner spec 2026-12-14: filter icon right of the search bar) -->
       <div class="flex items-center gap-2 mt-4" id="reSearchRow">
@@ -778,6 +804,37 @@
         </div>
         <span id="reResultCount" class="ml-auto text-[11px] text-slate-400 whitespace-nowrap"></span>
       </div>
+        </div><!-- /header left column -->
+
+        <!-- Listings Map — compact corner box in the upper-right of this section
+             (owner layout 2026-12-14). Pins + counts derive from the listings data.
+             Tap expands it in place to the full-width long box with the area list. -->
+        <div class="kw-map-col mt-4 lg:mt-0 lg:w-[320px] shrink-0">
+          <div class="flex items-center justify-between mb-2 px-0.5">
+            <span class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z" fill="#1a73e8"/><circle cx="12" cy="10.5" r="2.3" fill="#ffffff"/></svg>
+              Listings Map
+            </span>
+            <span class="text-[10px] font-medium text-slate-400">Sample listings</span>
+          </div>
+        <div id="kwMapBox" class="kw-map-box" onclick="kwMapBoxTap(event)">
+          <div class="kw-map-frame">
+            <iframe id="kwMapFrame" title="Map of the Monsey and Spring Valley area" loading="lazy"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=-74.1400%2C41.0550%2C-73.9500%2C41.1850&amp;layer=mapnik&amp;marker=41.1135%2C-74.0451"></iframe>
+            <div id="kwMapPins" class="kw-map-pins"><!-- Pins rendered via JS from the listings data --></div>
+            <div class="kw-map-hint">Tap the map to expand</div>
+          </div>
+          <div id="kwMapListWrap" class="kw-map-list-wrap">
+            <div class="flex items-center justify-between pt-4 pb-1">
+              <h3 class="text-sm font-bold text-slate-900">Browse by area</h3>
+              <button type="button" onclick="event.stopPropagation(); kwMapToggle(false)" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold shrink-0">✕ Collapse map</button>
+            </div>
+            <div id="kwMapAreaList" class="divide-y divide-slate-200/70"><!-- Area rows rendered via JS --></div>
+            <p class="text-[11px] text-slate-400 pt-3">Pin positions are approximate — counts match the sample listings in The Home of Housing.</p>
+          </div>
+        </div>
+        </div>
+      </div><!-- /reHeaderMapWrap -->
 
       <!-- Property Listings Stack -->
       <div id="reListingsContainer" class="divide-y divide-slate-200/70">
@@ -793,44 +850,6 @@
         <div>
           <h3 class="text-sm font-bold text-slate-900 mb-3">Property Trades &amp; Contractors <span class="kw-sample-badge">Samples</span></h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="reTradesGrid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =======================================================
-         VIEW 1B: LISTINGS MAP (standalone section — owner spec 2026-12-14)
-         Compact OpenStreetMap preview box with labeled pins for the
-         areas that have listings. Tap to expand into a full-length
-         map + area list. NOT part of Trades & Appliances.
-    ======================================================= -->
-    <section id="view-listingsmap" class="glass-card rounded-[28px] p-5 sm:p-7 mt-6">
-      <div class="flex items-center gap-3.5 pb-4 border-b border-slate-200/70">
-        <div class="w-11 h-11 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-            <path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z" fill="#1a73e8"/>
-            <circle cx="12" cy="10.5" r="2.3" fill="#ffffff"/>
-          </svg>
-        </div>
-        <div>
-          <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Listings Map — Where Homes Are Available</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Sample listings — pins mark every area with homes listed above</p>
-        </div>
-      </div>
-
-      <div id="kwMapBox" class="kw-map-box mt-4" onclick="kwMapBoxTap(event)">
-        <div class="kw-map-frame">
-          <iframe id="kwMapFrame" title="Map of the Monsey and Spring Valley area" loading="lazy"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=-74.1400%2C41.0550%2C-73.9500%2C41.1850&amp;layer=mapnik&amp;marker=41.1135%2C-74.0451"></iframe>
-          <div id="kwMapPins" class="kw-map-pins"><!-- Pins rendered via JS from the listings data --></div>
-          <div class="kw-map-hint">Tap the map to expand</div>
-        </div>
-        <div id="kwMapListWrap" class="kw-map-list-wrap">
-          <div class="flex items-center justify-between pt-4 pb-1">
-            <h3 class="text-sm font-bold text-slate-900">Browse by area</h3>
-            <button type="button" onclick="event.stopPropagation(); kwMapToggle(false)" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold shrink-0">✕ Collapse map</button>
-          </div>
-          <div id="kwMapAreaList" class="divide-y divide-slate-200/70"><!-- Area rows rendered via JS --></div>
-          <p class="text-[11px] text-slate-400 pt-3">Pin positions are approximate — counts match the sample listings in The Home of Housing.</p>
         </div>
       </div>
     </section>
@@ -1822,8 +1841,6 @@
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
-      const kwMapSec = document.getElementById('view-listingsmap');
-      if (kwMapSec) kwMapSec.classList.toggle('hidden', viewName !== 'realestate');
 
       document.querySelectorAll('[data-nav]').forEach(btn => {
         if (btn.getAttribute('data-nav') === viewName) {
@@ -2302,6 +2319,23 @@
         listingsContainer.classList.remove('hidden');
         renderRealEstateListings();
       }
+
+      // Sync the separate Trades & Appliances entry button (owner layout 2026-12-14)
+      const tradesEntry = document.getElementById('reTradesEntry');
+      if (tradesEntry) {
+        const tradesOpen = cat === 'Services & Appliances';
+        tradesEntry.setAttribute('aria-expanded', tradesOpen ? 'true' : 'false');
+        tradesEntry.classList.toggle('border-slate-900', tradesOpen);
+        const tradesChev = document.getElementById('reTradesEntryChevron');
+        if (tradesChev) tradesChev.style.transform = tradesOpen ? 'rotate(90deg)' : '';
+      }
+    }
+
+    // Trades & Appliances entry point — moved out of the pill row (owner layout 2026-12-14).
+    // Toggles the same Services & Appliances panel the pill used to open.
+    function toggleReTrades() {
+      if (activeReCategory === 'Services & Appliances') setReCategory('All Properties');
+      else setReCategory('Services & Appliances');
     }
 
 
@@ -2379,12 +2413,12 @@
       renderRealEstateListings();
     }
 
-    // --- Listings Map section (owner spec 2026-12-14) ---
-    // Standalone section right under The Home of Housing. Pins and area
-    // rows derive from propertiesData via reAreaOf() — an area with no
-    // listings gets no pin. Backdrop is an OpenStreetMap embed (no API
-    // key). New Square has listings in the data (added 2026-12-14), so it
-    // gets a pin and a row like every other area — nothing is special-cased.
+    // --- Listings Map (owner spec 2026-12-14; moved into the upper-right of
+    // The Home of Housing, Zillow-style — owner layout 2026-12-14) ---
+    // Pins and area rows derive from propertiesData via reAreaOf() — an
+    // area with no listings gets no pin. Backdrop is an OpenStreetMap
+    // embed (no API key). Expanding the corner box also stacks the header
+    // wrapper (.kw-map-open) so the map takes the full section width.
     const KW_MAP_PIN_POS = {
       'Monsey, NY': { x: 30, y: 54 },
       'New Square, NY': { x: 39, y: 24 },
@@ -2411,8 +2445,9 @@
       pinsEl.innerHTML = areas.map((area, i) => {
         const pos = KW_MAP_PIN_POS[area] || { x: 50, y: 55 + (i * 5) };
         const n = counts[area];
-        return `<button type="button" class="kw-map-pin" data-area="${area}" style="left:${pos.x}%; top:${pos.y}%" onclick="kwMapPinTap(event, this.getAttribute('data-area'))" aria-label="Show listings in ${area}">
-          <span class="kw-pin-chip">${area} · ${n} listing${n === 1 ? '' : 's'}</span>
+        const shortArea = area.split(',')[0];
+        return `<button type="button" class="kw-map-pin" data-area="${area}" style="left:${pos.x}%; top:${pos.y}%" onclick="kwMapPinTap(event, this.getAttribute('data-area'))" aria-label="Show listings in ${area}" title="${area} · ${n} listing${n === 1 ? '' : 's'}">
+          <span class="kw-pin-chip"><span class="kw-chip-full">${area} · ${n} listing${n === 1 ? '' : 's'}</span><span class="kw-chip-short">${shortArea} · ${n}</span></span>
           <svg class="kw-pin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a6.9 6.9 0 0 0-6.9 6.9c0 5 6.9 13.5 6.9 13.5s6.9-8.5 6.9-13.5A6.9 6.9 0 0 0 12 1.8zm0 9.4a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="#1a73e8"/></svg>
         </button>`;
       }).join('');
@@ -2432,6 +2467,8 @@
       const box = document.getElementById('kwMapBox');
       if (!box) return;
       box.classList.toggle('expanded', !!expand);
+      const wrap = document.getElementById('reHeaderMapWrap');
+      if (wrap) wrap.classList.toggle('kw-map-open', !!expand);
     }
 
     function kwMapBoxTap(ev) {
@@ -2486,7 +2523,7 @@
         <div class="py-5 first:pt-5 last:pb-1 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
           <!-- Left: Wide Rounded Property Image Carousel + Title/Location + Blue Price -->
           <div class="md:col-span-8">
-            <div class="relative h-48 sm:h-56 rounded-2xl overflow-hidden bg-slate-200 group cursor-pointer" onclick="openExpandedPropertyLightbox('${prop.id}')">
+            <div class="relative h-40 sm:h-48 rounded-2xl overflow-hidden bg-slate-200 group cursor-pointer" onclick="openExpandedPropertyLightbox('${prop.id}')">
               <span class="kw-sample-badge absolute top-3 left-3 z-10 shadow">Sample listing</span>
               <img
                 id="img-${prop.id}"
