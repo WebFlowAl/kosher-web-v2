@@ -443,6 +443,78 @@
     .kw-chat-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; animation: kwDotPulse 1.1s ease-in-out infinite; }
     @keyframes kwDotPulse { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
     .kw-portal-scroll { max-height: none; }
+    /* Messages — owner's expandable email-row component (his paste was cut off
+       mid-CSS; completed faithfully in the same style. His pasted img pointed at a file that
+       does not exist in the project, so the 40px avatar is a Gmail-style initial-letter disc —
+       same .email-row / .avatar-btn / .chevron / .sender-name structure). */
+    .email-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Roboto', Arial, sans-serif;
+      padding: 10px 12px;
+      border-radius: 14px;
+      transition: background 0.15s ease;
+    }
+    .email-row:hover { background: rgba(32, 33, 36, 0.05); }
+    .avatar-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      flex: none;
+    }
+    .avatar-btn .avatar-disc {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .avatar-btn .chevron {
+      display: inline-block;
+      font-size: 10px;
+      color: #5f6368;
+      transition: transform 0.35s ease;
+    }
+    .email-row.expanded .avatar-btn .chevron { transform: rotate(180deg); }
+    .sender-name {
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 600;
+      color: #202124;
+      flex: none;
+      transition: max-width 0.45s ease, opacity 0.35s ease;
+    }
+    .email-row.expanded .sender-name { max-width: 190px; opacity: 1; }
+    .email-main { flex: 1; min-width: 0; }
+    .email-subject {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #202124;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .email-snippet {
+      font-size: 12.5px;
+      color: #5f6368;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .email-time { font-size: 11px; color: #5f6368; flex: none; white-space: nowrap; }
   </style>
 </head>
 <body class="pb-28">
@@ -993,6 +1065,82 @@
         </div>
       </div>
     </section>
+
+    <!-- =========================================================
+         VIEW 10 (PORTAL): MESSAGES — owner's expandable email-row
+         component. ALL rows are SAMPLE demo content; this view is
+         NOT connected to any real mailbox.
+         ========================================================= -->
+    <section id="view-messages" class="view-panel hidden flex flex-col gap-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Messages</h2>
+        <p class="text-xs text-slate-500">Tap the arrow next to a sender's picture to reveal the sender's name.</p>
+        <span class="inline-flex items-center mt-2 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold">Sample messages — demo</span>
+      </div>
+      <div class="glass-card rounded-3xl p-2 sm:p-3 shadow-sm flex flex-col divide-y divide-slate-100" id="messagesList">
+        <div class="email-row">
+          <button class="avatar-btn" onclick="this.parentElement.classList.toggle('expanded')" aria-label="Show or hide sender name">
+            <span class="avatar-disc" style="background:#1a73e8">K</span>
+            <span class="chevron" aria-hidden="true">▼</span>
+          </button>
+          <span class="sender-name">Kosher Web Deals</span>
+          <div class="email-main">
+            <p class="email-subject">New special: grape juice cases, this week only</p>
+            <p class="email-snippet">Fresh specials were just added to Today's Specials — take a look before they are gone.</p>
+          </div>
+          <span class="email-time">9:41 AM</span>
+        </div>
+        <div class="email-row">
+          <button class="avatar-btn" onclick="this.parentElement.classList.toggle('expanded')" aria-label="Show or hide sender name">
+            <span class="avatar-disc" style="background:#188038">H</span>
+            <span class="chevron" aria-hidden="true">▼</span>
+          </button>
+          <span class="sender-name">Housing Desk</span>
+          <div class="email-main">
+            <p class="email-subject">Re: Your Spring Valley listing inquiry</p>
+            <p class="email-snippet">Thanks for reaching out — a few homes match what you asked for. Open a listing to see photos.</p>
+          </div>
+          <span class="email-time">Yesterday</span>
+        </div>
+        <div class="email-row">
+          <button class="avatar-btn" onclick="this.parentElement.classList.toggle('expanded')" aria-label="Show or hide sender name">
+            <span class="avatar-disc" style="background:#b06000">S</span>
+            <span class="chevron" aria-hidden="true">▼</span>
+          </button>
+          <span class="sender-name">Shabbos List</span>
+          <div class="email-main">
+            <p class="email-subject">Reminder: finish your Shabbos list</p>
+            <p class="email-snippet">You still have a few unchecked items on this week's list — candle lighting is coming up.</p>
+          </div>
+          <span class="email-time">Thu</span>
+        </div>
+        <div class="email-row">
+          <button class="avatar-btn" onclick="this.parentElement.classList.toggle('expanded')" aria-label="Show or hide sender name">
+            <span class="avatar-disc" style="background:#c5221f">S</span>
+            <span class="chevron" aria-hidden="true">▼</span>
+          </button>
+          <span class="sender-name">Spring Valley Grocery</span>
+          <div class="email-main">
+            <p class="email-subject">Your weekly circular is here</p>
+            <p class="email-snippet">Challah, grape juice and more — sample prices inside this week's flyer.</p>
+          </div>
+          <span class="email-time">Wed</span>
+        </div>
+        <div class="email-row">
+          <button class="avatar-btn" onclick="this.parentElement.classList.toggle('expanded')" aria-label="Show or hide sender name">
+            <span class="avatar-disc" style="background:#7b1fa2">C</span>
+            <span class="chevron" aria-hidden="true">▼</span>
+          </button>
+          <span class="sender-name">Client Vault</span>
+          <div class="email-main">
+            <p class="email-subject">A note was added to your vault</p>
+            <p class="email-snippet">Sample notification — your vault entries stay saved on this device only.</p>
+          </div>
+          <span class="email-time">Dec 10</span>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400">Demo inbox — not connected to a real mailbox. Every message above is a sample.</p>
+    </section>
   </main>
 
 <!-- Privacy Policy — full page (text matches the source build's privacy.html) -->
@@ -1072,7 +1220,7 @@
 
       <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-7 mb-3">Kosher Web Portals</p>
       <div class="grid grid-cols-4 gap-x-2 gap-y-5">
-        <button class="kw-tile" onclick="toggleAppDrawer(false); switchMainView('realestate')"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">⌂</div><span>Real Estate</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); switchMainView('deals')"><div class="kw-tile-icon" style="background:#FCE8E6;color:#C5221F">%</div><span>Today's Specials</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); switchMainView('skver')"><div class="kw-tile-icon" style="background:#FEF7E0;color:#B06000">ס</div><span>Directory</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); switchMainView('vault')"><div class="kw-tile-icon" style="background:#E6F4EA;color:#188038">▣</div><span>Client Vault</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('chat')"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">✦</div><span>Kosher Chat</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('zmanim')"><div class="kw-tile-icon" style="background:#FEF7E0;color:#B06000">◷</div><span>Zmanim &amp; Calendar</span></button><button class="kw-tile" onclick="openShabbosLists()"><div class="kw-tile-icon" style="background:#F1F3F4;color:#3C4043">☑</div><span>Shabbos Lists</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('cards')"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">▤</div><span>Credit Cards</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('stocks')"><div class="kw-tile-icon" style="background:#E6F4EA;color:#188038">↗</div><span>Buy Stocks</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('sponsor')"><div class="kw-tile-icon" style="background:#FCE8E6;color:#C5221F">★</div><span>Sponsor Spotlight</span></button><button class="kw-tile" onclick="openPrivacyVault()"><div class="kw-tile-icon" style="background:#F1F3F4;color:#3C4043">⬢</div><span>Privacy Vault</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openLegalPage('privacy')"><div class="kw-tile-icon" style="background:#F1F3F4;color:#3C4043">§</div><span>Privacy Policy</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openLegalPage('disclosure')"><div class="kw-tile-icon" style="background:#F1F3F4;color:#3C4043">§</div><span>Affiliate Disclosure</span></button><a class="kw-tile" href="https://elevatejewels-hq.github.io/fast-search/" target="_blank" rel="noopener"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">⌕</div><span>Fast Search</span></a>
+        <button class="kw-tile" onclick="toggleAppDrawer(false); switchMainView('realestate')"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">⌂</div><span>Real Estate</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); switchMainView('deals')"><div class="kw-tile-icon" style="background:#FCE8E6;color:#C5221F">%</div><span>Today's Specials</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); switchMainView('skver')"><div class="kw-tile-icon" style="background:#FEF7E0;color:#B06000">ס</div><span>Directory</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); switchMainView('vault')"><div class="kw-tile-icon" style="background:#E6F4EA;color:#188038">▣</div><span>Client Vault</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('chat')"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">✦</div><span>Kosher Chat</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('messages')"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">✉</div><span>Messages</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('zmanim')"><div class="kw-tile-icon" style="background:#FEF7E0;color:#B06000">◷</div><span>Zmanim &amp; Calendar</span></button><button class="kw-tile" onclick="openShabbosLists()"><div class="kw-tile-icon" style="background:#F1F3F4;color:#3C4043">☑</div><span>Shabbos Lists</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('cards')"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">▤</div><span>Credit Cards</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('stocks')"><div class="kw-tile-icon" style="background:#E6F4EA;color:#188038">↗</div><span>Buy Stocks</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openPortal('sponsor')"><div class="kw-tile-icon" style="background:#FCE8E6;color:#C5221F">★</div><span>Sponsor Spotlight</span></button><button class="kw-tile" onclick="openPrivacyVault()"><div class="kw-tile-icon" style="background:#F1F3F4;color:#3C4043">⬢</div><span>Privacy Vault</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openLegalPage('privacy')"><div class="kw-tile-icon" style="background:#F1F3F4;color:#3C4043">§</div><span>Privacy Policy</span></button><button class="kw-tile" onclick="toggleAppDrawer(false); openLegalPage('disclosure')"><div class="kw-tile-icon" style="background:#F1F3F4;color:#3C4043">§</div><span>Affiliate Disclosure</span></button><a class="kw-tile" href="https://elevatejewels-hq.github.io/fast-search/" target="_blank" rel="noopener"><div class="kw-tile-icon" style="background:#E8F0FE;color:#1A73E8">⌕</div><span>Fast Search</span></a>
       </div>
     </div>
   </div>
@@ -1591,7 +1739,7 @@
     // 3. BOTTOM DOCK VIEW SWITCHING (STRICTLY 4 ORIGINAL ICONS)
     // ---------------------------------------------------------
     function switchMainView(viewName) {
-      ['realestate', 'deals', 'vault', 'skver', 'zmanim', 'cards', 'stocks', 'sponsor', 'chat'].forEach(v => {
+      ['realestate', 'deals', 'vault', 'skver', 'zmanim', 'cards', 'stocks', 'sponsor', 'chat', 'messages'].forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
