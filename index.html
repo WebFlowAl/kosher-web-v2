@@ -377,6 +377,47 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* ===== Listings Map section (owner spec 2026-12-14) ===== */
+    .kw-map-box { cursor: pointer; }
+    .kw-map-box.expanded { cursor: default; }
+    .kw-map-frame {
+      position: relative; height: 220px; border-radius: 20px; overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.35); background: #e8eef4;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      transition: height 0.55s ease;
+    }
+    .kw-map-box.expanded .kw-map-frame { height: 520px; max-height: 72vh; }
+    .kw-map-frame iframe {
+      width: 100%; height: 100%; border: 0; display: block; pointer-events: none;
+    }
+    .kw-map-box.expanded .kw-map-frame iframe { pointer-events: auto; }
+    .kw-map-pins { position: absolute; inset: 0; pointer-events: none; }
+    .kw-map-pin {
+      position: absolute; transform: translate(-50%, -100%);
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+      background: none; border: none; padding: 0; cursor: pointer;
+      pointer-events: auto; z-index: 5;
+    }
+    .kw-pin-chip {
+      background: #1a73e8; color: #fff; font-size: 10px; font-weight: 700;
+      line-height: 1.25; padding: 3px 8px; border-radius: 9999px;
+      white-space: nowrap; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+    }
+    .kw-pin-icon { width: 18px; height: 18px; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.35)); }
+    .kw-map-hint {
+      position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.94); color: #334155;
+      font-size: 11px; font-weight: 600; padding: 5px 14px; border-radius: 9999px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18); pointer-events: none;
+      white-space: nowrap; z-index: 6;
+    }
+    .kw-map-box.expanded .kw-map-hint { display: none; }
+    .kw-map-list-wrap {
+      max-height: 0; opacity: 0; overflow: hidden;
+      transition: max-height 0.55s ease, opacity 0.4s ease;
+    }
+    .kw-map-box.expanded .kw-map-list-wrap { max-height: 720px; opacity: 1; }
+
     /* ===== Added in the 2026-12-14 merge (new classes only) ===== */
     .kw-sample-badge {
       display: inline-flex; align-items: center; gap: 4px;
@@ -752,6 +793,44 @@
         <div>
           <h3 class="text-sm font-bold text-slate-900 mb-3">Property Trades &amp; Contractors <span class="kw-sample-badge">Samples</span></h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="reTradesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 1B: LISTINGS MAP (standalone section — owner spec 2026-12-14)
+         Compact OpenStreetMap preview box with labeled pins for the
+         areas that have listings. Tap to expand into a full-length
+         map + area list. NOT part of Trades & Appliances.
+    ======================================================= -->
+    <section id="view-listingsmap" class="glass-card rounded-[28px] p-5 sm:p-7 mt-6">
+      <div class="flex items-center gap-3.5 pb-4 border-b border-slate-200/70">
+        <div class="w-11 h-11 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z" fill="#1a73e8"/>
+            <circle cx="12" cy="10.5" r="2.3" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Listings Map — Where Homes Are Available</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Sample listings — pins mark every area with homes listed above</p>
+        </div>
+      </div>
+
+      <div id="kwMapBox" class="kw-map-box mt-4" onclick="kwMapBoxTap(event)">
+        <div class="kw-map-frame">
+          <iframe id="kwMapFrame" title="Map of the Monsey and Spring Valley area" loading="lazy"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-74.1400%2C41.0550%2C-73.9500%2C41.1850&amp;layer=mapnik&amp;marker=41.1135%2C-74.0451"></iframe>
+          <div id="kwMapPins" class="kw-map-pins"><!-- Pins rendered via JS from the listings data --></div>
+          <div class="kw-map-hint">Tap the map to expand</div>
+        </div>
+        <div id="kwMapListWrap" class="kw-map-list-wrap">
+          <div class="flex items-center justify-between pt-4 pb-1">
+            <h3 class="text-sm font-bold text-slate-900">Browse by area</h3>
+            <button type="button" onclick="event.stopPropagation(); kwMapToggle(false)" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold shrink-0">✕ Collapse map</button>
+          </div>
+          <div id="kwMapAreaList" class="divide-y divide-slate-200/70"><!-- Area rows rendered via JS --></div>
+          <p class="text-[11px] text-slate-400 pt-3">Pin positions are approximate — counts match the sample listings in The Home of Housing.</p>
         </div>
       </div>
     </section>
@@ -1743,6 +1822,8 @@
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const kwMapSec = document.getElementById('view-listingsmap');
+      if (kwMapSec) kwMapSec.classList.toggle('hidden', viewName !== 'realestate');
 
       document.querySelectorAll('[data-nav]').forEach(btn => {
         if (btn.getAttribute('data-nav') === viewName) {
@@ -2107,6 +2188,99 @@
       const p = document.getElementById('reFilterPrice');
       if (p) p.value = '0';
       renderRealEstateListings();
+    }
+
+    // --- Listings Map section (owner spec 2026-12-14) ---
+    // Standalone section right under The Home of Housing. Pins and area
+    // rows derive from propertiesData via reAreaOf() — an area with no
+    // listings gets no pin. Backdrop is an OpenStreetMap embed (no API
+    // key). New Square has no listings in the data, so it appears in the
+    // expanded area list only, never as a pin.
+    const KW_MAP_PIN_POS = {
+      'Monsey, NY': { x: 30, y: 54 },
+      'Spring Valley, NY 10977': { x: 47, y: 38 },
+      'Spring Valley / Route 59': { x: 71, y: 28 },
+      'Williamsburg, Brooklyn': { x: 89, y: 87 }
+    };
+
+    function kwMapAreaCounts() {
+      const counts = {};
+      propertiesData.forEach(p => {
+        const a = reAreaOf(p);
+        counts[a] = (counts[a] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function renderListingsMap() {
+      const pinsEl = document.getElementById('kwMapPins');
+      const listEl = document.getElementById('kwMapAreaList');
+      if (!pinsEl || !listEl) return;
+      const counts = kwMapAreaCounts();
+      const areas = Object.keys(counts).sort((a, b) => (counts[b] - counts[a]) || a.localeCompare(b));
+      pinsEl.innerHTML = areas.map((area, i) => {
+        const pos = KW_MAP_PIN_POS[area] || { x: 50, y: 55 + (i * 5) };
+        const n = counts[area];
+        return `<button type="button" class="kw-map-pin" data-area="${area}" style="left:${pos.x}%; top:${pos.y}%" onclick="kwMapPinTap(event, this.getAttribute('data-area'))" aria-label="Show listings in ${area}">
+          <span class="kw-pin-chip">${area} · ${n} listing${n === 1 ? '' : 's'}</span>
+          <svg class="kw-pin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a6.9 6.9 0 0 0-6.9 6.9c0 5 6.9 13.5 6.9 13.5s6.9-8.5 6.9-13.5A6.9 6.9 0 0 0 12 1.8zm0 9.4a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="#1a73e8"/></svg>
+        </button>`;
+      }).join('');
+      listEl.innerHTML = areas.map(area => {
+        const n = counts[area];
+        return `<div class="kw-map-area-row flex items-center gap-3 py-3" data-area="${area}">
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-slate-800">${area}</p>
+            <p class="text-[11px] text-slate-500">${n} sample listing${n === 1 ? '' : 's'} available</p>
+          </div>
+          <button type="button" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold shrink-0" onclick="kwMapViewListings(this.closest('.kw-map-area-row').getAttribute('data-area'))">View listings</button>
+        </div>`;
+      }).join('') + `<div class="kw-map-area-row flex items-center gap-3 py-3" data-area="New Square">
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-slate-800">New Square</p>
+            <p class="text-[11px] text-slate-500">No listings yet</p>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-400 shrink-0">Coming soon</span>
+        </div>`;
+    }
+
+    function kwMapToggle(expand) {
+      const box = document.getElementById('kwMapBox');
+      if (!box) return;
+      box.classList.toggle('expanded', !!expand);
+    }
+
+    function kwMapBoxTap(ev) {
+      // Clicks inside the expanded area list (View listings / Collapse)
+      // must never re-trigger the box tap handler via bubbling.
+      if (ev && ev.target && ev.target.closest && ev.target.closest('#kwMapListWrap')) return;
+      const box = document.getElementById('kwMapBox');
+      if (box && !box.classList.contains('expanded')) kwMapToggle(true);
+    }
+
+    function kwMapPinTap(ev, area) {
+      if (ev) ev.stopPropagation();
+      const box = document.getElementById('kwMapBox');
+      if (box && box.classList.contains('expanded')) kwMapViewListings(area);
+      else kwMapToggle(true);
+    }
+
+    function kwMapViewListings(area) {
+      kwMapToggle(false);
+      switchMainView('realestate');
+      setReCategory('All Properties');
+      resetReFilters();
+      const sel = document.getElementById('reFilterArea');
+      if (sel) sel.value = area;
+      setReFilter('area', area);
+      const sec = document.getElementById('view-realestate');
+      if (sec) { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* scroll is cosmetic */ } }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderListingsMap);
+    } else {
+      renderListingsMap();
     }
 
     function renderRealEstateListings() {
